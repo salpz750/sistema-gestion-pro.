@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión - Salomon</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); margin: 0; display: flex; }
+        
+        /* Sidebar */
+        nav { width: 250px; background: var(--primary); color: white; height: 100vh; padding: 20px; }
+        nav h2 { border-bottom: 2px solid var(--secondary); padding-bottom: 10px; }
+        nav ul { list-style: none; padding: 0; }
+        nav li { padding: 15px 0; cursor: pointer; border-bottom: 1px solid #34495e; }
+        nav li:hover { color: var(--secondary); }
+
+        /* Main Content */
+        main { flex-grow: 1; padding: 30px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: var(--primary); color: white; }
+        
+        .admin-only { display: none; background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; border-radius: 5px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; color: white; }
+        .btn-save { background: var(--secondary); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>Admin Panel</h2>
+    <ul>
+        <li onclick="showSection('ventas')">Nueva Venta</li>
+        <li onclick="showSection('clientes')">Clientes</li>
+        <li onclick="showSection('deudores')">Deudores</li>
+        <li onclick="showSection('trabajadores')" class="role-admin">Trabajadores</li>
+        <li onclick="showSection('config')" class="role-admin">Configuración</li>
+    </ul>
+    <div style="margin-top: 50px;">
+        <label>Cambiar Rol:</label>
+        <select id="roleSwitcher" onchange="checkRole()">
+            <option value="vendedor">Vendedor</option>
+            <option value="admin">Dueño / Admin</option>
+        </select>
+    </div>
+</nav>
+
+<main>
+    <!-- Sección Ventas -->
+    <section id="ventas" class="content-section">
+        <div class="card">
+            <h3>Registrar Venta</h3>
+            <input type="text" id="cliente" placeholder="Nombre Cliente">
+            <input type="number" id="monto" placeholder="Monto $">
+            <button class="btn btn-save" onclick="guardarVenta()">Registrar</button>
+        </div>
+        <div class="card">
+            <h3>Historial de Ventas</h3>
+            <table id="tablaVentas">
+                <thead>
+                    <tr><th>Cliente</th><th>Monto</th><th>Vendedor</th><th>Comisión</th></tr>
+                </thead>
+                <tbody id="listaVentas"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Sección Trabajadores (Solo Admin) -->
+    <section id="trabajadores" class="content-section" style="display:none;">
+        <div class="card">
+            <h3>Gestión de Personal</h3>
+            <p>Aquí puedes asignar el porcentaje de ganancias.</p>
+            <div class="admin-only" id="adminNotice">Acceso total concedido al Dueño.</div>
+        </div>
+    </section>
+</main>
+
+<script>
+    let currentRole = 'vendedor';
+
+    function checkRole() {
+        currentRole = document.getElementById('roleSwitcher').value;
+        const adminElements = document.querySelectorAll('.role-admin');
+        const adminNotice = document.getElementById('adminNotice');
+
+        if(currentRole === 'admin') {
+            adminElements.forEach(el => el.style.display = 'block');
+            adminNotice.style.display = 'block';
+        } else {
+            adminElements.forEach(el => el.style.display = 'none');
+            adminNotice.style.display = 'none';
+            showSection('ventas'); // Redirigir si estaba en zona prohibida
+        }
+    }
+
+    function showSection(id) {
+        document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+    }
+
+    function guardarVenta() {
+        const cliente = document.getElementById('cliente').value;
+        const monto = document.getElementById('monto').value;
+        const comision = (monto * 0.10).toFixed(2); // Ejemplo 10%
+
+        if(!cliente || !monto) return alert("Llena los campos");
+
+        const fila = `<tr><td>${cliente}</td><td>$${monto}</td><td>${currentRole}</td><td>$${comision}</td></tr>`;
+        document.getElementById('listaVentas').innerHTML += fila;
+        
+        // Limpiar inputs
+        document.getElementById('cliente').value = '';
+        document.getElementById('monto').value = '';
+    }
+
+    // Inicializar
+    checkRole();
+</script>
+
+</body>
+</html>
